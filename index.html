@@ -1,7 +1,80 @@
 <!doctype html>
 <html lang="ja">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>尾ひれ</title>
-<p>準備中</p>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>尾ひれ — ばれない程度に、盛るゲーム。</title>
+<meta name="description" content="あなたは、じいちゃん。にがした魚の話を、孫に毎晩ちょっとずつ盛って話す。きのう自分が言ったことを、おぼえておくこと。A small browser game about stretching the truth.">
+<meta name="theme-color" content="#1a2448">
+<link rel="canonical" href="https://github30.github.io/game2027/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="尾ひれ — ばれない程度に、盛るゲーム。">
+<meta property="og:description" content="あなたは、じいちゃん。にがした魚の話を、孫に毎晩ちょっとずつ盛って話す。">
+<meta property="og:url" content="https://github30.github.io/game2027/">
+<meta property="og:image" content="https://github30.github.io/game2027/assets/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/fonts/klee.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/yusei.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<canvas id="paper" aria-hidden="true"></canvas>
+<div id="ui">
+  <h1 id="logo">尾ひれ</h1>
+
+  <header id="hud">
+    <p id="when"></p>
+    <nav>
+      <button id="b-sound" type="button" aria-label="音">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path class="fill" d="M5 12.5c1.8-.4 3.6-.3 5-.2 2-2 4-4 6.3-5.6.5 6 .4 12.7.1 18.9-2.3-1.7-4.3-3.7-6.3-5.7-1.7.1-3.4.2-5-.1-.4-2.4-.4-4.9-.1-7.3Z"/><path class="wave" d="M20.3 12.2c1.7 2.3 1.7 5.2.1 7.5M23.8 9.2c3.5 4 3.4 9.5.1 13.4"/><path class="cross" d="M21 12.5l7 7.2M28 12.3l-7.1 7.3"/></svg>
+      </button>
+      <button id="b-menu" type="button" aria-label="メニュー">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 10.2c6-.6 12-.4 18-.1M6.8 16.3c6.2.3 12.3.2 18.4-.3M7.2 22c6-.4 11.9-.2 17.8.1"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div id="calls"></div>
+  <div id="narr"></div>
+  <p id="hint"></p>
+  <div id="bubble"><p></p></div>
+  <article id="page"></article>
+  <aside id="note"></aside>
+  <nav id="nav"><button type="button"></button><span></span><button type="button"></button><button type="button"></button></nav>
+
+  <main id="title">
+    <p id="tagline"></p>
+    <div class="row">
+      <button id="b-resume" class="btn" type="button" hidden></button>
+      <button id="b-start" class="btn" type="button"></button>
+    </div>
+    <p id="soundnote"></p>
+    <button id="b-lang" class="plain" type="button"></button>
+  </main>
+
+  <section id="end" class="scroll">
+    <h2 id="e-head"></h2>
+    <dl id="e-rows"></dl>
+    <p id="e-foot"></p>
+    <div class="row">
+      <button id="e-share" class="btn" type="button"></button>
+      <button id="e-diary" class="btn quiet" type="button"></button>
+      <button id="e-again" class="btn quiet" type="button"></button>
+    </div>
+  </section>
+  <p id="live" class="sr" aria-live="polite"></p>
+</div>
+
+<dialog id="menu">
+  <button id="m-title" class="btn" type="button"></button>
+  <button id="m-close" class="btn quiet" type="button"></button>
+  <p class="credits"><span id="m-credits"></span>: Klee One, Yusei Magic, Yomogi, Zen Kurenaido (<a href="assets/fonts/OFL.txt" target="_blank" rel="noopener">SIL OFL 1.1</a>)</p>
+</dialog>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff4d6;background:#1a2448;text-align:center">このゲームには JavaScript が必要です。<br>This game needs JavaScript.</p></noscript>
+</body>
 </html>
