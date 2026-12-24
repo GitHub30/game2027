@@ -17,11 +17,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    # A name of its own for every attempt: deploy-pages refuses to choose between two alike.
+    outputs:
+      artifact: github-pages-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
 
@@ -29,8 +29,6 @@ jobs:
         run: node --test
 
       - uses: actions/configure-pages@v6
-        with:
-          enablement: true
 
       # Publish only what the browser needs, not the README or the tests.
       - name: Collect site files
@@ -42,7 +40,18 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: _site
 
+  # Separate, so that "Re-run failed jobs" can simply try again when Pages has a hiccup.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
