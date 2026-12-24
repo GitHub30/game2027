@@ -18,6 +18,7 @@ const store = {
 
 const lang = store.get('lang') || detectLang(), T = TEXT[lang];
 document.documentElement.lang = lang;
+document.title = `${T.title} — ${T.tagline}`;
 const stage = new Stage(document.querySelector('#paper'));
 const sound = new Sound(store.get('muted'));
 const ui = new UI(stage, sound, T);
