@@ -20,7 +20,7 @@ export function layout(W, H) {
   return { W, H, tall, cs, ground, bench, cx, gx, kx, headTop, top, tw, floor, th, foot };
 }
 
-export function nightSky(p, L, { year = 0, moon = .5, seed = 1, horizon = L.ground, land = true, moonY = 0 } = {}) {
+export function nightSky(p, L, { year = 0, moon = .5, seed = 1, horizon = L.ground, land = true, moonY = 0, glow = 0 } = {}) {
   const { W, H } = L, r = rng(seed * 31 + 7), u = Math.min(W, H) / 400;
   p.r = rng(seed);
   const all = rect(-20, -20, W + 40, horizon + 40);
@@ -43,10 +43,12 @@ export function nightSky(p, L, { year = 0, moon = .5, seed = 1, horizon = L.grou
   }
   // moon, waxing through the nights
   const mx = W * (L.tall ? .84 : .86), my = L.tall ? H * (moonY || .155) : H * .17, mr = 25 * Math.min(1.45, u) + 4;
-  if (moon > 0) {
+  if (moon > 0 || glow) {
     const g = p.ctx.createRadialGradient(mx, my, mr * .6, mx, my, mr * 4.2);
     g.addColorStop(0, 'rgba(255,240,190,.5)'); g.addColorStop(1, 'rgba(255,240,190,0)');
     p.ctx.fillStyle = g; p.ctx.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
+  }
+  if (moon > 0) {
     const m = clamp(moon), pts = arc(mx, my, mr, mr, -Math.PI / 2, Math.PI / 2, 16);
     const k = 1 - 2 * m;
     for (let i = 16; i >= 0; i--) { const a = -Math.PI / 2 + Math.PI * i / 16; pts.push([mx + Math.cos(a) * mr * k, my + Math.sin(a) * mr]); }

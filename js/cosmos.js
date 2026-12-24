@@ -124,8 +124,6 @@ function space(p, L, F, z, t) {
   if (z < 11) { // the Moon, which has been up there all along
     const f = shrink(8.35, z), u = Math.min(1.45, Math.min(W, H) / 400), home = [W * (L.tall ? .84 : .86), L.tall ? H * .155 : H * .17];
     const x = F[0] + (home[0] - F[0]) * f, y = F[1] + (home[1] - F[1]) * f, r = Math.max(3, (25 * u + 4) * f ** .45), a = 1 - smooth(10.2, 11, z);
-    const g = p.ctx.createRadialGradient(x, y, r * .6, x, y, r * 4); g.addColorStop(0, `rgba(255,240,190,${.2 * a})`); g.addColorStop(1, 'rgba(255,240,190,0)');
-    p.ctx.fillStyle = g; p.ctx.fillRect(x - r * 4, y - r * 4, r * 8, r * 8);
     p.id('themoon'); p.fill(arc(x, y, r, r, 0, TAU, 22), '#ffeeb0', { under: '#d9bf78', gap: 3.2, w: 3.6, ang: -.5, a });
     if (r > 12) { p.dot(x + r * .3, y - r * .2, r * .14, '#e8cf8a', .7); p.dot(x - r * .1, y + r * .35, r * .2, '#e8cf8a', .6); }
   }

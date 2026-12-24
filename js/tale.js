@@ -269,12 +269,14 @@ function rod(p, x0, y0, x1, y1, bend) {
 export function drawFight(p, L, s) {
   const t = s.t || 0, e = s.effort || 0, wy = L.top + L.th * .5, tw = L.tw, cx = L.cx + (s.dx || 0);
   const x0 = cx - tw * .5, x1 = cx + tw * .5;
-  if (s.value > 0) {
+  if (s.value > 0 && !(s.marks >= 1)) { // the sun goes over once every twelve hours
+    const old = p.alpha; p.alpha = old * (1 - (s.marks || 0));
     const h = s.value % 24, q = (h % 12) / 12, x = lerp(x0 + tw * .06, x1 - tw * .06, q), y = wy - 8 - Math.sin(q * Math.PI) * L.th * .34, r = clamp(tw * .045, 13, 26), day = h < 12;
     p.id('fight-clock');
     for (let i = 1; i <= 11; i++) { const a = i / 12; p.dot(lerp(x0 + tw * .06, x1 - tw * .06, a), wy - 8 - Math.sin(a * Math.PI) * L.th * .34, 1.5, '#cdd8ff', .75); }
     p.fill(arc(x, y, r, r, 0, TAU, 16), day ? '#ffb84d' : '#ffeeb0', { under: day ? '#d9702e' : '#c9b070', gap: 2.8, w: 3.2 });
     if (day) for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + t; p.line([[x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r * 1.3], [x + Math.cos(a) * r * 1.7, y + Math.sin(a) * r * 1.7]], '#ffcf6b', 2.2); }
+    p.alpha = old;
   }
   p.id('fight-water');
   const sea = [[x0, wy]]; for (let i = 0; i <= 16; i++) sea.push([lerp(x0, x1, i / 16), wy + Math.sin(i * 1.4 + t * 2.2) * (2 + e * 4)]);

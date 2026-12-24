@@ -24,7 +24,7 @@ const ui = new UI(stage, sound, T);
 const hands = new Hands(document.querySelector('#ui'), stage);
 const say = { L: T.len, H: T.len, T: T.dur, N: T.ppl };
 let G = null;
-globalThis.ohire = { stage, hands, get game() { return G; } };   // for the test bot, and the curious
+globalThis.ohire = { stage, hands, ui, sound, get game() { return G; } };   // for the test bot, and the curious
 
 hands.onidle = () => stage.skip();
 ui.muted(sound.muted);
@@ -356,6 +356,7 @@ async function lastTelling(z0) {
       s.z += (reach(h) - s.z) * near(3.4);
       slow += ((arms.down && h ? 1 : .15) - slow) * near(3);
       if (h) sound.rise(s.z * .5, slow);
+      ui.tone(s.z > 26.35);
       while (said < lines.length && s.z > lines[said][0] - .06) { ui.call(lines[said][1], lines[said][2]); said++; }
       const over = h > STEP * (keys.length - 1) + 1.4;
       if (arms.lifted > lifted && !over) {
@@ -367,19 +368,18 @@ async function lastTelling(z0) {
   });
   G.z = s.z; G.line = (lines[said - 1] || T.scale[0])[1];
   ui.hint(null); ui.hush(); sound.riseEnd();
-  await stage.wait(1.1, true);
+  await stage.wait(1.4, true);
+  ui.call(T.thisBig);
+  await stage.wait(3.2);
   ui.call();
   await stage.wait(.4, true);
-  ui.tone(s.z > 26.3);
-  await ui.narr(T.thisBig, 'low', { extra: .7 });
-  ui.tone(false);
 
   // everything comes back to where it was
   gp.face = 'calm'; kid.lookY = 0;
   const from = s.z;
   sound.quiet(2.2);
   stage.to(s, { fishA: 0 }, 1.2);
-  await stage.tween(3.6, q => { s.z = lerp(from, z0, q); s.sky = smooth(.86, 1, q); s.arm = 1 - smooth(.1, .5, q); }, ease.inOut);
+  await stage.tween(3.6, q => { s.z = lerp(from, z0, q); ui.tone(s.z > 26.35); s.sky = smooth(.86, 1, q); s.arm = 1 - smooth(.1, .5, q); }, ease.inOut);
   Object.assign(s, { len: 0, arm: 0, sky: 1, free: 0, z: z0 });
   Object.assign(stage.paper.look, { bg: 1, paper: '#1a2448', vig: .45 });
   await stage.wait(1.5, true);
@@ -463,7 +463,7 @@ async function ending() {
   const v = filled(G.val), best = Math.max(store.get('best') || 0, v.L), book = notebook();
   store.set('best', best); store.del('game');
   amb('day'); ui.tone(true); ui.hud(false);
-  const labels = { title: T.end.graph, lo: T.len(TRUTH), hi: T.len(v.L) };
+  const axis = [T.end.graph, T.len(TRUTH), T.len(v.L)];
   const card = {
     rows: [[T.end.L, T.len(v.L)], [T.end.H, T.len(v.H)], [T.end.T, T.dur(v.T)], [T.end.N, T.ppl(v.N)]],
     foot: `${T.end.nights(G.log.length)}　${T.end.best} ${T.len(best)}`,
@@ -471,10 +471,12 @@ async function ending() {
   };
   let once = false;
   for (;;) {
-    await stage.go('end', { nights: G.log, q: once ? 1 : 0, off: once ? 1 : 0, labels }, { come: .8 });
+    await stage.go('end', { nights: G.log, q: once ? 1 : 0, off: once ? 1 : 0 }, { come: .8 });
+    ui.axis(axis);
     if (!once) { sound.tune(12, 4); await stage.to(stage.s, { q: 1 }, 2.4, ease.linear); await stage.wait(.25, true); if (G.line) { sound.rise(3, 1); stage.to(stage.s, { off: 1 }, .7, ease.in).then(() => sound.riseEnd()); } }
     once = true;
     if (await ui.end(card) === 'again') { location.href = location.pathname; return; }
+    ui.axis(null);
     await stage.go('diary', { entry: book[0].pic, turn: 0, flower: 0 }, { out: .3, turn: .05, come: .4 });
     await ui.read(book);
   }

@@ -5,7 +5,7 @@ import { sayMetres, hours, believed } from './core.js';
 const ja = {
   lang: 'ja',
   title: '尾ひれ', tagline: 'ばれない程度に、盛るゲーム。',
-  start: 'はなしを はじめる', resume: 'つづきから', other: 'English',
+  start: 'はなしを はじめる', resume: 'つづきから', restart: 'はじめから', other: 'English',
   friend: L => `ともだちの じいちゃんは、${L}の 魚を にがしたらしい。`,
   soundOn: '音を出す', soundOff: '音を消す', menu: 'メニュー', backToTitle: 'タイトルへ もどる', close: 'とじる',
   sound: 'おと あり推奨', credits: 'つかった フォント', plus: p => `＋${p}%`, times: x => `×${x}`, plusN: n => `＋${n}人`, sameTag: 'おなじ', minus: p => `−${p}%`, minusN: n => `−${n}人`,
@@ -113,7 +113,6 @@ const ja = {
   years: '十三年。',
   last: [['kid', 'ただいま、じいちゃん'], ['gp', '……おお。よう 来た'], ['kid', 'ねえ。あの魚の 話、して'], ['gp', '……魚？'], ['kid', 'うん。にがした魚。\nどれくらい 大きかった？']],
   truth: 'ほんとうは、これくらいじゃが……',
-  bigger: 'これくらい……いや、もっとじゃ',
   scale: [
     [2.3, '学校より 大きかった', 'うん'],
     [3.9, '山より 大きかった', 'うん'],
@@ -146,7 +145,7 @@ const ja = {
 const en = {
   lang: 'en',
   title: 'Tall Tail', tagline: 'Stretch the truth. Just not too far.',
-  start: 'Begin the story', resume: 'Continue', other: '日本語',
+  start: 'Begin the story', resume: 'Continue', restart: 'Start over', other: '日本語',
   friend: L => `Word is your friend’s grandpa lost a fish ${L} long.`,
   soundOn: 'Turn sound on', soundOff: 'Turn sound off', menu: 'Menu', backToTitle: 'Back to title', close: 'Close',
   sound: 'Best with sound', credits: 'Fonts', plus: p => `+${p}%`, times: x => `×${x}`, plusN: n => `+${n}`, sameTag: 'the same', minus: p => `−${p}%`, minusN: n => `−${n}`,
@@ -254,7 +253,6 @@ const en = {
   years: 'Thirteen years.',
   last: [['kid', 'I’m home, Grandpa'], ['gp', '…oh. You came'], ['kid', 'Hey. Tell me about the fish'], ['gp', '…the fish?'], ['kid', 'Yeah. The one that got away.\nHow big was it?']],
   truth: 'Really, it was about so…',
-  bigger: 'About so… no. Bigger',
   scale: [
     [2.3, 'Bigger than the school', 'Mm'],
     [3.9, 'Bigger than the mountains', 'Mm'],

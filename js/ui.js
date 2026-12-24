@@ -7,6 +7,9 @@ import { clamp } from './util.js';
 const $ = s => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
+/** In vertical writing a number stands upright, squeezed into one square. */
+const upright = str => str.split(/(\d[\d.]*)/).filter(Boolean).map(s => (/^\d/.test(s) && s.length < 5 ? el('span', 'tcy', s) : s));
+
 /** Seconds a person needs to read something. */
 export const reading = (str, lang) => (lang === 'ja' ? .95 + str.length * .105 : 1.05 + str.length * .052);
 
@@ -25,11 +28,12 @@ export class UI {
   /** Tell the stylesheet where things are. */
   place() {
     const { L, W, H } = this.stage, st = document.documentElement.style, px = (k, v) => st.setProperty(k, `${Math.round(v)}px`);
-    px('--ground', L.ground); px('--foot', H - L.ground); px('--gx', L.gx); px('--kx', L.kx); px('--head', L.headTop); px('--top', L.top);
+    px('--ground', L.ground); px('--foot', H - L.ground); px('--gx', L.gx); px('--kx', L.kx); px('--head', L.headTop); px('--top', L.top); px('--side', L.cx - L.tw * .475 - 14);
     const S = Q.storyFrame(W, H), F = Q.pageFrame(W, H), E = Q.endFrame(W, H);
     const C = Q.coverFrame(W, H);
     px('--story', S.y + S.h); px('--cover', C.y + C.h);
-    if (F.tall) { px('--px', F.x); px('--py', F.y + F.h + 20); px('--pw', F.w); px('--ph', H - F.y - F.h - 74); } else { px('--px', F.x + F.w + 30); px('--py', F.y); px('--pw', Math.min(W - F.x - F.w - 60, F.w)); px('--ph', F.h); }
+    if (F.tall) { px('--px', F.x); px('--py', F.y + F.h + 20); px('--pw', F.w); px('--ph', H - F.y - F.h - 74); } else { px('--px', F.x + F.w + 36); px('--py', F.y); px('--pw', F.tw); px('--ph', F.h); }
+    px('--ax', E.x); px('--ay', E.y); px('--aw', E.w); px('--ah', E.h);
     px('--ey', F.tall ? E.y + E.h + 30 : 0); px('--ex', F.tall ? 0 : E.x + E.w + 26);
     document.documentElement.classList.toggle('tall', F.tall);
   }
@@ -95,13 +99,13 @@ export class UI {
 
   // ── the last call and response
 
-  call(a, b) {
-    const old = [...this.calls.children]; old.forEach(e => { e.classList.remove('in'); setTimeout(() => e.remove(), 700); });
+  call(a, b = '') {
+    for (const e of this.calls.children) { e.classList.remove('in'); setTimeout(() => e.remove(), 600); }
     if (!a) return;
     const x = el('p', 'a', a), y = el('p', 'b', b);
     this.calls.append(x, y); void x.offsetWidth; x.classList.add('in');
     this.live.textContent = `${a} ${b}`;
-    this.stage.wait(.95, true).then(() => y.classList.add('in'));
+    if (b) this.stage.wait(1, true).then(() => y.classList.add('in'));
   }
 
   // ── the diary
@@ -110,7 +114,12 @@ export class UI {
     const b = this.pageEl;
     if (!e) { b.classList.remove('on'); return; }
     b.className = `${quick ? 'quick ' : ''}${slow ? 'slow ' : ''}age${e.s ?? 0} on`;
-    b.replaceChildren(el('h2', '', e.head), ...e.body.map((s, i) => { const p = el('p', '', s); p.style.setProperty('--i', i); return p; }));
+    const write = (tag, s) => { const x = el(tag); x.append(...(this.T.lang === 'ja' ? upright(s) : [s])); return x; };
+    b.replaceChildren(write('h2', e.head), ...e.body.map((s, i) => { const p = write('p', s); p.style.setProperty('--i', i); return p; }));
+    // a long day is written smaller
+    b.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(b).fontSize);
+    while (size > 11 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1)) b.style.fontSize = `${size -= .5}px`;
     if (!quick) this.live.textContent = [e.head, ...e.body].join(' ');
   }
   note(text, by) { const n = this.noteEl; n.classList.toggle('on', !!text); if (text) n.replaceChildren(el('p', '', text), el('small', '', by)); }
@@ -142,7 +151,7 @@ export class UI {
   title({ resume, friend }) {
     return new Promise(done => {
       const { T } = this, t = this.titleEl, start = $('#b-start'), cont = $('#b-resume'), lang = $('#b-lang');
-      $('#tagline').textContent = T.tagline; start.textContent = T.start; cont.textContent = T.resume; lang.textContent = T.other; lang.lang = T.lang === 'ja' ? 'en' : 'ja';
+      $('#tagline').textContent = T.tagline; start.textContent = resume ? T.restart : T.start; cont.textContent = T.resume; lang.textContent = T.other; lang.lang = T.lang === 'ja' ? 'en' : 'ja';
       $('#soundnote').textContent = friend || T.sound;
       cont.hidden = !resume;
       start.classList.toggle('quiet', !!resume);
@@ -167,8 +176,15 @@ export class UI {
     d.showModal();
   }
 
+  /** Words around the graph. */
+  axis(words) {
+    const a = $('#axis');
+    a.classList.toggle('on', !!words);
+    if (words) [...a.children].forEach((p, i) => { p.textContent = words[i] || ''; });
+  }
+
   /** The last card. Resolves with 'again' or 'diary'. */
-  end({ v, rows, foot, share }) {
+  end({ rows, foot, share }) {
     return new Promise(done => {
       const { T } = this, e = this.endEl;
       $('#e-head').textContent = T.end.head;

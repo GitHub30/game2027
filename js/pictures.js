@@ -14,8 +14,8 @@ export function pageFrame(W, H) {
     const w = Math.min(W * .86, 460), h = w * .68;
     return { x: (W - w) / 2, y: Math.max(64, H * .5 - h * 1.12), w, h, tall: true };
   }
-  const w = Math.min(W * .47, H * .98), h = w * .68;
-  return { x: W * .5 - w * .98, y: (H - h) * .46, w, h, tall: false };
+  const w = Math.min(W * .47, H * .98), h = w * .68, tw = Math.min(W * .43, Math.max(300, 17 * Math.min(26, h / 14.5)));   // tw: room for the writing
+  return { x: (W - w - tw - 36) / 2, y: (H - h) * .46, w, h, tw, tall: false };
 }
 
 /** A picture with narration underneath it. */
@@ -112,8 +112,9 @@ export function lines(p, W, H) {
 }
 
 export function coverFrame(W, H) {
-  const w = Math.min(W * .76, H * .54), h = w * 1.3;
-  return { x: (W - w) / 2, y: (H - h) * .36, w, h };
+  const words = clamp(Math.min(W, H) * .054, 19, 30) * 3.6 + clamp(H * .03, 10, 30) + 14;   // two lines of narration go below
+  const h = Math.min(W * .76 * 1.3, H * .7, H - words - 12), w = h / 1.3;
+  return { x: (W - w) / 2, y: Math.max(12, (H - words - h) * .5), w, h };
 }
 
 /** What the notebook looked like from outside, all those years. */
@@ -269,8 +270,8 @@ export function logo(p, x, y, size, t, lang, a = 1) {
     ctx.restore();
   } else {
     p.id('logo-en');
-    p.text('Tall Tail', x - size * .1, y, size * .82, '#ffe9b8', { halo: '#141b38' });
-    ctx.save(); ctx.translate(x + size * 1.72, y + size * .22); ctx.scale(size / 100, size / 100); ctx.rotate(-.3); tailFlourish(p, t, 46); ctx.restore();
+    p.text('Tall Tail', x - size * .3, y, size * .82, '#ffe9b8', { halo: '#141b38' });
+    ctx.save(); ctx.translate(x + size * 1.42, y + size * .22); ctx.scale(size / 100, size / 100); ctx.rotate(-.3); tailFlourish(p, t, 46); ctx.restore();
   }
   p.alpha = old;
 }
@@ -287,7 +288,7 @@ function tailFlourish(p, t, s) {
 
 // ───────────────────────────────────────────── the graph every observation needs
 
-export function graph(p, F, nights, { q = 1, labels = {}, wob = 1.3, off = 0 } = {}) {
+export function graph(p, F, nights, { q = 1, wob = 1.3, off = 0 } = {}) {
   const { x, y, w, h } = F, pad = Math.min(34, w * .1), x0 = x + pad, y0 = y + h - pad * .8, x1 = x + w - 10, y1 = y + pad * .9;
   const old = p.wob; p.wob = wob;
   p.id('graph');
@@ -309,10 +310,6 @@ export function graph(p, F, nights, { q = 1, labels = {}, wob = 1.3, off = 0 } =
     const [a, b] = L[L.length - 1];
     p.id('off'); p.line([[a, b], [lerp(a, a + 16, off), lerp(b, -30, off)]], '#e06a45', 3.2, { j: 1 });
   }
-  const f = clamp(w * .042, 11, 16);
-  if (labels.title) p.text(labels.title, x + w / 2, y + f * .4, f * 1.15, INK, { font: 'Yomogi' });
-  p.text(labels.lo || '', x0 + 4, y0 + f * .95, f, '#5c86a3', { align: 'left', font: 'Yomogi' });
-  if (q >= 1) p.text(labels.hi || '', x1, y0 + f * .95, f, '#b0473a', { align: 'right', font: 'Yomogi' });
   p.wob = old;
 }
 

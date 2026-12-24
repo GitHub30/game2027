@@ -63,7 +63,7 @@ function telling(p, L, tale, t, g) {
   } else {
     const e = tale.effort || 0;
     if (tale.kind === 'T') T.drawFight(p, L, o); else T.drawPull(p, L, o);
-    if (tale.marks > 0) T.gauge(p, L, tale, tale.words, L.tall ? L.top + size * 1.3 : L.top + L.th * .3 + size * 1.9);
+    if (tale.marks > 0) T.gauge(p, L, tale, tale.words, L.tall ? L.top + size * 1.3 : L.top + L.th * .3 + size * 2.3);
     grip = true;
     hands = [[-4 + Math.sin(t * 23) * e * 1.6, -34 + Math.sin(t * 17) * e * 2.2], [8 + Math.sin(t * 23) * e * 1.6, -37 + Math.sin(t * 19) * e * 2.2]];
     if (L.tall) tag(p, L, tale, L.cx, L.top + size * .4, size, 1); else tag(p, L, tale, beside, L.top + L.th * .3, size);
@@ -172,7 +172,7 @@ export const SCENES = {
   blank: { paper: NIGHT },
   title: { paper: NIGHT, bg: nightBg, fg: title },
   night: { paper: NIGHT, key: s => `${s.year}|${s.moon}|${s.seed}`, bg: nightBg, fg: night },
-  cosmos: { paper: NIGHT, bg: (p, L) => N.nightSky(p, L, { year: 5, moon: 0, seed: 9, land: false, horizon: L.H }), fg: cosmos },
+  cosmos: { paper: NIGHT, bg: (p, L) => N.nightSky(p, L, { year: 5, moon: 0, glow: 1, seed: 9, land: false, horizon: L.H }), fg: cosmos },
   hall: { paper: '#f0dcb0', vig: .16, key: s => s.i, bg: (p, L, s) => Q.hall(p, L.W, L.H, s.i), fg: (p, L, s, t) => Q.hallPeople(p, L.W, L.H, { ...s, t }) },
   river: page((p, L, s, t) => Q.river(p, Q.storyFrame(L.W, L.H), { ...s, t })),
   ruler: page((p, L, s, t) => Q.ruler(p, Q.storyFrame(L.W, L.H), t)),
@@ -185,5 +185,5 @@ export const SCENES = {
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, Math.max(0, X), L.H); ctx.clip(); leaf(p, L, s.entry, t); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.rect(X, 0, L.W - X, L.H); ctx.clip(); leaf(p, L, s.next, t); ctx.restore();
   }),
-  end: page((p, L, s) => Q.graph(p, Q.endFrame(L.W, L.H), s.nights, { q: s.q, labels: s.labels, off: s.off })),
+  end: page((p, L, s) => Q.graph(p, Q.endFrame(L.W, L.H), s.nights, { q: s.q, off: s.off })),
 };
