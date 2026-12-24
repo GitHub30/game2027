@@ -471,7 +471,7 @@ async function ending() {
   const card = {
     rows: [[T.end.L, T.len(v.L)], [T.end.H, T.len(v.H)], [T.end.T, T.dur(v.T)], [T.end.N, T.ppl(v.N)]],
     foot: `${T.end.nights(G.log.length)}　${T.end.best} ${T.len(best)}`,
-    share: { title: T.title, text: T.share(v), url: `${location.origin}${location.pathname}?f=${packLegend(v)}` },
+    share: { title: T.title, text: T.share(v), url: `${document.querySelector('link[rel=canonical]').href}?f=${packLegend(v)}` },
   };
   let once = false;
   for (;;) {
@@ -479,7 +479,7 @@ async function ending() {
     ui.axis(axis);
     if (!once) { sound.tune(12, 4); await stage.to(stage.s, { q: 1 }, 2.4, ease.linear); await stage.wait(.25, true); if (G.line) { sound.rise(3, 1); stage.to(stage.s, { off: 1 }, .7, ease.in).then(() => sound.riseEnd()); } }
     once = true;
-    if (await ui.end(card) === 'again') { store.del('game'); location.href = location.pathname; return; }
+    if (await ui.end(card) === 'again') { store.del('game'); location.reload(); return; }
     ui.axis(null);
     await stage.go('diary', { entry: book[0].pic, turn: 0, flower: 0 }, { out: .3, turn: .05, come: .4 });
     await ui.read(book);
