@@ -64,6 +64,8 @@ test('perfect play never outgrows the picture', () => {
 
 test('numbers read like speech', () => {
   assert.deepEqual(sayMetres(TRUTH), { n: 20, u: 'cm' });
+  assert.deepEqual(sayMetres(.9999), { n: 1, u: 'm' });
+  assert.deepEqual(sayMetres(999.9), { n: 1, u: 'km' });
   assert.deepEqual(sayMetres(3.44), { n: 3.4, u: 'm' });
   assert.deepEqual(sayMetres(41.6), { n: 42, u: 'm' });
   assert.deepEqual(sayMetres(1240), { n: 1.2, u: 'km' });

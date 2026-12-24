@@ -233,17 +233,17 @@ function markLine(p, W, H, k, q, words) {
   const { u, floor, cx, pw } = hallLayout(W, H), y = floor - kidHeight(AGES[k]) * u;
   p.id('mark' + k);
   p.line([[cx - pw * .42, y], [cx - pw * .42 + pw * .84 * q, y]], '#3b2519', 2.6, { j: .4 });
-  if (words && q > .9) p.text(words, cx, y + 7.5 * u, 6.6 * u, '#3b2519', { font: 'Yomogi' });
+  if (words && q > .9) p.text(words, cx + 2 * u, y + 6 * u, 6.2 * u, '#3b2519', { font: 'Yomogi' });
 }
 
 export function hallPeople(p, W, H, { i, t, mark, words, face = 'smile' }) {
   const { u, floor, cx, pw } = hallLayout(W, H), { ctx } = p;
-  for (let k = 0; k < i; k++) p.text(words[k], cx, floor - kidHeight(AGES[k]) * u + 7.5 * u, 6.6 * u, '#3b2519', { font: 'Yomogi', a: .85 });
+  for (let k = 0; k < i; k++) p.text(words[k], cx + 2 * u, floor - kidHeight(AGES[k]) * u + 6 * u, 6.2 * u, '#3b2519', { font: 'Yomogi', a: .85 });
   markLine(p, W, H, i, mark, words[i]);
   const y = floor + 5 * u, hy = -kidHeight(AGES[i]);
   ctx.save(); ctx.translate(cx + pw * .5 + 21 * u, y); ctx.scale(u, u); kid(p, { age: AGES[i], stand: true, face, t, arms: 'rest', blink: t % 4.3 < .12 }); ctx.restore();
   ctx.save(); ctx.translate(cx - pw * .5 - 31 * u, y); ctx.scale(u, u);
-  grandpa(p, { stand: true, old: i / 5, face: 'smile', t, hands: [null, [23 + mark * 12, clamp(hy + 5, -112, -40)]], look: 1 }); ctx.restore();
+  grandpa(p, { stand: true, old: i / 5, face: 'smile', t, hands: [null, [20 + mark * 7, clamp(hy + 1, -112, -40)]], look: 1 }); ctx.restore();
 }
 
 // ───────────────────────────────────────────── title lettering

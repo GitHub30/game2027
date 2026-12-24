@@ -12,7 +12,7 @@
 .ink { --text: var(--ink); --glow: 0 0 .4em #f3ead6, 0 0 .2em #f3ead6; }
 
 * { box-sizing: border-box; margin: 0; }
-:lang(ja) :is(#narr, #bubble, #page, #hint, #calls, #tagline) p, :lang(ja) :is(#hint, #tagline) { word-break: keep-all; overflow-wrap: anywhere; }   /* the text is spaced phrase by phrase */
+:lang(ja) :is(#narr, #bubble, #page, #hint, #calls, #tagline) p, :lang(ja) :is(#hint, #tagline, #soundnote) { word-break: keep-all; overflow-wrap: anywhere; }   /* the text is spaced phrase by phrase */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--night); }
 body { font: 18px/1.6 Klee, "Klee One", "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, sans-serif; color: var(--text); -webkit-text-size-adjust: 100%; }
 #paper { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -49,7 +49,8 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 
 /* ── narration */
 #narr { position: absolute; left: 6vw; right: 6vw; text-align: center; pointer-events: none; }
-#narr p { white-space: pre-line; text-wrap: balance; font-size: clamp(19px, 5.4vmin, 30px); line-height: 1.75; letter-spacing: .04em; color: var(--text); text-shadow: var(--glow); opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .6s; }
+#narr span { display: block; text-wrap: balance; }
+#narr p { font-size: clamp(19px, 5.4vmin, 30px); line-height: 1.75; letter-spacing: .04em; color: var(--text); text-shadow: var(--glow); opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .6s; }
 #narr p.in { opacity: 1; transform: none; }
 #narr p.big { font-size: clamp(25px, 7.4vmin, 46px); letter-spacing: .1em; }
 #narr.high { top: calc(var(--top) + (var(--head) - var(--top)) * .3); }
@@ -62,7 +63,10 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 
 #hint { position: absolute; left: 0; right: 0; top: calc(var(--top) + 2px); text-align: center; font-size: clamp(18px, 5vmin, 24px); letter-spacing: .06em; color: var(--gold); text-shadow: var(--glow); opacity: 0; pointer-events: none; }
 #hint.on { opacity: 1; }
+:lang(en) #hint { letter-spacing: .01em; text-wrap: balance; }
 .tall #hint { left: 2vw; right: 22vw; }   /* leave the moon alone */
+.ink #hint { inset: auto 0 calc(26px + var(--b)); font-size: 16px; color: var(--ink); text-shadow: none; }
+.ink #hint.on { opacity: .55; }
 
 #calls { position: absolute; inset: 0; pointer-events: none; text-shadow: 0 0 .5em #120c28, 0 0 .2em #120c28; }
 #calls p { position: absolute; opacity: 0; transition: opacity .25s; transform: translateY(8px); font-size: clamp(20px, 5.6vmin, 32px); line-height: 1.5; }

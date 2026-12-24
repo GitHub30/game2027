@@ -38,12 +38,13 @@ const seen = {};
 const pick = (list, key) => { const i = seen[key] = (seen[key] ?? -1) + 1; return list[i % list.length]; };
 const save = () => store.set('game', G);
 const known = (s, k) => SUMMERS.slice(0, s).some(S => S.nights.flat().includes(k));
+const howTo = k => ui.hint((hands.byKey ? T.keys : T.hint)[k]);
 const filled = v => ({ ...GUESS, ...v });
 
 /** Is this really one of our saves? */
 function loaded() {
   const g = store.get('game');
-  return g && g.v === 1 && Number.isInteger(g.s) && g.s >= 0 && g.s <= 6 && g.val?.L > 0 && Array.isArray(g.log) && (g.s > 0 || g.n > 0) ? g : null;
+  return g && g.v === 1 && Number.isInteger(g.s) && g.s >= 0 && g.s <= 7 && g.val?.L > 0 && Array.isArray(g.log) && (g.s > 0 || g.n > 0) ? g : null;
 }
 
 // ───────────────────────────────────────────── before
@@ -65,19 +66,21 @@ async function prologue() {
   await stage.go('river', { left: 32, width: 118, jump: 0, face: 'tell', gone: 0 });
   const s = stage.s;
   ui.narr(T.prologue[0], 'low', { keep: true });
+  const tip = setTimeout(() => ui.hint(T.tap), 1200);
   await stage.wait(1.1);
   sound.splash();
   await stage.to(s, { jump: 1 }, 1.15, ease.linear);
   s.gone = 1; s.face = 'fluster'; sound.splash();
-  await stage.wait(2.4);
+  await stage.wait(2.2);
   await ui.clear();
-  await stage.go('ruler', {}, { out: .5, turn: .1, come: .7 });
+  await stage.go('ruler', {}, { out: .4, turn: .1, come: .55 });
   await ui.narr(T.prologue[1], 'low');
-  await stage.go('you', { face: 'smile' }, { out: .5, turn: .1, come: .7 });
+  await stage.go('you', { face: 'smile' }, { out: .4, turn: .1, come: .55 });
   stage.s.wave = 1;
   await ui.narr(T.prologue[2], 'low');
   stage.s.wave = 0; stage.s.face = 'tell';
   await ui.narr(T.prologue[3], 'low');
+  clearTimeout(tip); ui.hint(null);
 }
 
 /** The mark on the pillar: one a year. */
@@ -173,7 +176,7 @@ async function question(k, s, n, e) {
   const S = SUMMERS[s], { age } = S, st = stage.s, { kid, gp } = st;
   const fresh = isNew(s, n, k), first = s === 0 && n === 0;
   if (fresh) G.val[k] = G.base[k] = GUESS[k];
-  const was = G.val[k], r = range(k, was, s, n), asked = S.nights.slice(0, n).filter(q => q.includes(k)).length;
+  const was = G.val[k] ??= GUESS[k], r = range(k, was, s, n), asked = S.nights.slice(0, n).filter(q => q.includes(k)).length;
   const tale = st.tale = {
     kind: k, value: 0, prev: was, hi: r.hi, g: growth(G.val.L), off: first ? 0 : (Math.random() - .5) * .1,
     scale: k === 'L' || k === 'H' ? startFraction(k, s) / G.base[k] : 1,
@@ -207,8 +210,8 @@ async function question(k, s, n, e) {
   // the telling
   const taught = store.get('taught') || {};
   const teach = !taught[k];
-  if (teach) { ui.hint(T.hint[k]); st.hint = { kind: k, a: 0, t0: stage.t }; stage.to(st.hint, { a: 1 }, .4); }
-  const late = teach ? null : setTimeout(() => ui.hint(T.hint[k]), 5200);
+  if (teach) { howTo(k); st.hint = { kind: k, a: 0, t0: stage.t }; stage.to(st.hint, { a: 1 }, .4); }
+  const late = teach ? null : setTimeout(() => howTo(k), 5200);
   stage.to(tale, { a: 1 }, .3);
   const said = await hands.tell(tale, {
     begin() {
@@ -222,7 +225,7 @@ async function question(k, s, n, e) {
     },
     end(cancelled) {
       sound.stretchEnd(); sound.fight(false);
-      if (cancelled) { tale.tag = ''; tale.arm = 0; gp.face = 'smile'; ui.hint(T.hint[k]); }
+      if (cancelled) { tale.tag = ''; tale.arm = 0; gp.face = 'smile'; howTo(k); }
     },
   });
   if (teach) store.set('taught', { ...taught, [k]: 1 });
@@ -339,7 +342,7 @@ async function lastTelling(z0) {
   const reach = h => { const i = Math.min(keys.length - 2, Math.floor(h / STEP)); return lerp(keys[i], keys[i + 1], clamp(h / STEP - i)); };
   let h = 0, said = 0, nudged = 0, lifted = 0, slow = 0;
   s.free = 1; gp.look = 0; kid.lookY = -1; kid.face = 'look';
-  ui.when(); ui.hint(T.hint.free);
+  ui.when(); howTo('free');
   const arms = hands.free();
   await new Promise(done => {
     const stop = stage.every(dt => {
@@ -361,7 +364,7 @@ async function lastTelling(z0) {
       const over = h > STEP * (keys.length - 1) + 1.4;
       if (arms.lifted > lifted && !over) {
         lifted = arms.lifted;
-        if (s.z < 8.8 && nudged < T.nudge.length) { ui.call(); ui.say('kid', T.nudge[nudged++], { voice: 28, hold: true }); if (!h) ui.hint(T.hint.free); return; }
+        if (s.z < 8.8 && nudged < T.nudge.length) { ui.call(); ui.say('kid', T.nudge[nudged++], { voice: 28, hold: true }); if (!h) howTo('free'); return; }
       } else if (!over) return;
       stop(); arms.end(); done();
     });
@@ -401,7 +404,7 @@ function notebook() {
 }
 
 async function epilogue() {
-  const [first, ...rest] = notebook(), last = rest.at(-1)?.note ? rest.pop() : null, cover = { pic: { kind: 'cover', words: T.cover } };
+  const [first, ...rest] = notebook(), last = rest[rest.length - 1]?.note ? rest.pop() : null, cover = { pic: { kind: 'cover', words: T.cover } };
   ui.when(); ui.hud(false); ui.tone(true);
   amb('room');
   await stage.go('paper', {}, { out: 1.6, turn: 1.2, come: .2 });
@@ -461,7 +464,8 @@ async function epilogue() {
 
 async function ending() {
   const v = filled(G.val), best = Math.max(store.get('best') || 0, v.L), book = notebook();
-  store.set('best', best); store.del('game');
+  store.set('best', best);
+  G.s = 7; save();      // the card stays until a new story begins
   amb('day'); ui.tone(true); ui.hud(false);
   const axis = [T.end.graph, T.len(TRUTH), T.len(v.L)];
   const card = {
@@ -475,7 +479,7 @@ async function ending() {
     ui.axis(axis);
     if (!once) { sound.tune(12, 4); await stage.to(stage.s, { q: 1 }, 2.4, ease.linear); await stage.wait(.25, true); if (G.line) { sound.rise(3, 1); stage.to(stage.s, { off: 1 }, .7, ease.in).then(() => sound.riseEnd()); } }
     once = true;
-    if (await ui.end(card) === 'again') { location.href = location.pathname; return; }
+    if (await ui.end(card) === 'again') { store.del('game'); location.href = location.pathname; return; }
     ui.axis(null);
     await stage.go('diary', { entry: book[0].pic, turn: 0, flower: 0 }, { out: .3, turn: .05, come: .4 });
     await ui.read(book);
@@ -492,7 +496,7 @@ async function main() {
   ui.hud(true);
   while (G.s < SUMMERS.length) await summer();
   if (G.s === SUMMERS.length) await lastSummer();
-  await epilogue();
+  if (G.s < 7) await epilogue();
   await ending();
 }
 main();

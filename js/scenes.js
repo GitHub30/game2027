@@ -53,7 +53,10 @@ function telling(p, L, tale, t, g) {
     hands = [local(cx - len / 2, y + 8), local(cx + len / 2, y + 8)];
     const span = tale.marks > 0 ? 100 * Math.min(1.5, L.cs * .6) : 0;
     if (L.tall) tag(p, L, tale, cx, Math.max(L.top + size * .6, y - Math.max(len * .33, span) - size * 1.15), size);
-    else tag(p, L, tale, cx - len / 2 - half - 34, y - size * .3, size);
+    else {
+      const x = cx - len / 2 - half - 34, lack = clamp((half + 8 - x) / size, 0, 1.4);
+      tag(p, L, tale, x, y + size * (lack * 1.7 - .3), size);
+    }
   } else if (tale.kind === 'H') {
     const y = L.floor - v * unit;
     T.drawHeight(p, L, o);
@@ -63,7 +66,7 @@ function telling(p, L, tale, t, g) {
   } else {
     const e = tale.effort || 0;
     if (tale.kind === 'T') T.drawFight(p, L, o); else T.drawPull(p, L, o);
-    if (tale.marks > 0) T.gauge(p, L, tale, tale.words, L.tall ? L.top + size * 1.3 : L.top + L.th * .3 + size * 2.3);
+    if (tale.marks > 0) T.gauge(p, L, tale, tale.words, L.tall ? L.top + size * 1.3 : L.top + L.th * .3 + size * 2.6);
     grip = true;
     hands = [[-4 + Math.sin(t * 23) * e * 1.6, -34 + Math.sin(t * 17) * e * 2.2], [8 + Math.sin(t * 23) * e * 1.6, -37 + Math.sin(t * 19) * e * 2.2]];
     if (L.tall) tag(p, L, tale, L.cx, L.top + size * .4, size, 1); else tag(p, L, tale, beside, L.top + L.th * .3, size);

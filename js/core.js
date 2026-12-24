@@ -78,9 +78,9 @@ export const hours = sec => Math.max(.5, Math.round(sec * 2) / 2);
 
 /** Round a length the way people say it out loud. */
 export function sayMetres(m) {
-  if (m < 1) return { n: Math.max(1, Math.round(m * 100)), u: 'cm' };
+  if (m < .995) return { n: Math.max(1, Math.round(m * 100)), u: 'cm' };
   if (m < 10) return { n: Math.round(m * 10) / 10, u: 'm' };
-  if (m < 1000) return { n: Math.round(m), u: 'm' };
+  if (m < 999.5) return { n: Math.round(m), u: 'm' };
   if (m < 1e4) return { n: Math.round(m / 100) / 10, u: 'km' };
   return { n: Math.round(m / 1000), u: 'km' };
 }

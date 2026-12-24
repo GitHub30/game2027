@@ -25,6 +25,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Test
+        run: node --test
+
       - uses: actions/configure-pages@v6
         with:
           enablement: true

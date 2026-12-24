@@ -7,7 +7,7 @@ const ja = {
   title: '尾ひれ', tagline: 'ばれない程度に、盛るゲーム。',
   start: 'はなしを はじめる', resume: 'つづきから', restart: 'はじめから', other: 'English',
   friend: L => `ともだちの じいちゃんは、${L}の 魚を にがしたらしい。`,
-  soundOn: '音を出す', soundOff: '音を消す', menu: 'メニュー', backToTitle: 'タイトルへ もどる', close: 'とじる',
+  tap: 'タップで つぎへ', soundOn: '音を出す', soundOff: '音を消す', menu: 'メニュー', backToTitle: 'タイトルへ もどる', close: 'とじる',
   sound: 'おと あり推奨', credits: 'つかった フォント', plus: p => `＋${p}%`, times: x => `×${x}`, plusN: n => `＋${n}人`, sameTag: 'おなじ', minus: p => `−${p}%`, minusN: n => `−${n}人`,
 
   len: m => { const { n, u } = sayMetres(m); return n + { cm: 'センチ', m: 'メートル', km: 'キロ' }[u]; },
@@ -22,11 +22,12 @@ const ja = {
   pillar: [
     ['孫が、とまりに きた。'],
     ['背が、のびた。', '一年ぶりで、こまかいことは\nもう おぼえていないらしい。'],
-    ['また のびた。', 'なんでも 聞きたがる 年ごろ。'],
+    ['また のびた。', 'なんでも 聞きたがる。'],
     ['すこし、うたがいぶかく なった。'],
     ['じいちゃんの 背を、こした。', 'スマホから、目を あげない。'],
   ],
   hint: { L: '横に ひろげて、はなす', H: '上に のばして、はなす', T: '押しつづけて、はなす', N: 'ひとりずつ、トントン', free: 'すきなだけ、ひろげる' },
+  keys: { L: '左右の キーで ひろげて、Enter', H: '上下の キーで のばして、Enter', T: 'スペースを 押しつづけて、はなす', N: 'スペースを 人数ぶん、トントン', free: '右の キーを、押しつづける' },
   rule: ['ちょっとずつなら、ばれない。', 'きのう 言ったことは、\nおぼえておくこと。'],
   caughtRule: ['盛りすぎると、ばれる。', 'ホタルが ぜんぶ 飛んでいったら、\n孫は もう 寝てしまう。'],
   marks: { prev: 'きのう', prevYear: 'きょねん', prevTrue: 'ほんとう', prevGuess: 'まごの予想', limit: 'ばれる' },
@@ -147,7 +148,7 @@ const en = {
   title: 'Tall Tail', tagline: 'Stretch the truth. Just not too far.',
   start: 'Begin the story', resume: 'Continue', restart: 'Start over', other: '日本語',
   friend: L => `Word is your friend’s grandpa lost a fish ${L} long.`,
-  soundOn: 'Turn sound on', soundOff: 'Turn sound off', menu: 'Menu', backToTitle: 'Back to title', close: 'Close',
+  tap: 'Tap to go on', soundOn: 'Turn sound on', soundOff: 'Turn sound off', menu: 'Menu', backToTitle: 'Back to title', close: 'Close',
   sound: 'Best with sound', credits: 'Fonts', plus: p => `+${p}%`, times: x => `×${x}`, plusN: n => `+${n}`, sameTag: 'the same', minus: p => `−${p}%`, minusN: n => `−${n}`,
 
   len: m => { const { n, u } = sayMetres(m); return `${n} ${u}`; },
@@ -161,12 +162,13 @@ const en = {
   date: d => `August ${d}`,
   pillar: [
     ['The grandchild came to stay.'],
-    ['Taller.', 'It has been a whole year.\nThe details have gone hazy.'],
+    ['Taller.', 'A whole year has gone by.\nThe details are hazy.'],
     ['Taller again.', 'And full of questions.'],
     ['A little harder to fool.'],
     ['Taller than Grandpa now.', 'Hardly looks up from the phone.'],
   ],
   hint: { L: 'Spread your arms, then let go', H: 'Reach up, then let go', T: 'Hold on… then let go', N: 'Tap once for each helper', free: 'As wide as you like' },
+  keys: { L: 'Arrow keys to spread, then Enter', H: 'Arrow keys to reach up, then Enter', T: 'Hold Space… then let go', N: 'Press Space for each helper', free: 'Hold the right arrow key' },
   rule: ['A little at a time, and nobody minds.', 'Just remember what you said last night.'],
   caughtRule: ['Too much, and you get caught.', 'When the last firefly leaves,\nit’s bedtime.'],
   marks: { prev: 'last night', prevYear: 'last year', prevTrue: 'the truth', prevGuess: 'the guess', limit: 'caught' },
@@ -320,7 +322,7 @@ const pages = {
       return [...nums, ...[['この村に、', 'そんなに 人は いないと 思う。'], ['後ろのほうは たぶん 人じゃない。', 'じいちゃんは 楽しそうだった。'], ['友だちに 話したら、', '「そんなの うそだ」と 言われた。', '知ってる。']][n]];
     }
     return n === 0
-      ? [`${L}。去年の ${ratio(v.L, extra.yearAgo)}倍。`, 'もう 観察日記って 年でも ないけど、', '数字だけ 書いておく。']
+      ? [ratio(v.L, extra.yearAgo) === 1 ? `${L}。去年と おなじ。` : `${L}。去年の ${ratio(v.L, extra.yearAgo)}倍。`, 'もう 観察日記って 年でも ないけど、', '数字だけ 書いておく。']
       : [`${L}、${H}、${N}。`, 'じいちゃんの 声が、少し 小さくなった。', '来年も、聞く。'];
   },
   en(s, n, e, v, extra) {
@@ -355,7 +357,7 @@ const pages = {
       return [...nums, ...[['I don’t think this village', 'has that many people.'], ['The ones at the back aren’t human.', 'Grandpa was enjoying himself.'], ['I told a friend about it.', '“That’s a lie,” they said.', 'I know.']][n]];
     }
     return n === 0
-      ? [`${L}. ${ratio(v.L, extra.yearAgo)} times last year’s.`, 'I’m too old for an observation diary.', 'Just writing down the numbers.']
+      ? [ratio(v.L, extra.yearAgo) === 1 ? `${L}. Same as last year.` : `${L}. ${ratio(v.L, extra.yearAgo)} times last year’s.`, 'I’m too old for an observation diary.', 'Just writing down the numbers.']
       : [`${L}, ${H}, ${N} people.`, 'Grandpa’s voice is a little quieter.', 'I’ll listen again next year.'];
   },
 };

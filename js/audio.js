@@ -4,6 +4,7 @@
 
 import { clamp, rng } from './util.js';
 
+const LEVEL = 1.5;
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 
 // 16 bars of 3/4. [beat, midi note]
@@ -28,7 +29,7 @@ export class Sound {
     this.c = c;
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 4; comp.release.value = .25;
-    this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : .9;
+    this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : LEVEL;
     this.out.connect(comp).connect(c.destination);
     // a small wooden room
     const len = c.sampleRate * 2.1, ir = c.createBuffer(2, len, c.sampleRate), r = rng(4);
@@ -52,7 +53,7 @@ export class Sound {
 
   mute(m) {
     this.muted = m;
-    if (this.c) this.out.gain.setTargetAtTime(m ? 0 : .9, this.c.currentTime, .05);
+    if (this.c) this.out.gain.setTargetAtTime(m ? 0 : LEVEL, this.c.currentTime, .05);
   }
   get t() { return this.c.currentTime; }
 
@@ -193,10 +194,10 @@ export class Sound {
     for (const [t, m] of [[.5, 45], [.64, 43]]) { this.tone(hz(m), { t, d: .5, g: .17, type: 'sawtooth', lp: 1300, rev: .3 }); this.noise({ t, d: .05, g: .1, f: 1400, q: 1.5 }); }
   }
   firefly() { [88, 83, 79, 76].forEach((m, i) => this.tone(hz(m), { t: i * .11, d: .6, g: .03, rev: .8 })); }
-  page(g = .13) { this.noise({ d: .16, g, f: 1300, to: 4200, q: .7, a: .02 }); this.noise({ t: .1, d: .1, g: g * .6, f: 2600, q: .6 }); }
+  page(g = .13) { g *= 1.4; this.noise({ d: .16, g, f: 1300, to: 4200, q: .7, a: .02 }); this.noise({ t: .1, d: .1, g: g * .6, f: 2600, q: .6 }); }
   peel() { for (let i = 0; i < 9; i++) this.noise({ t: i * .035 + Math.random() * .015, d: .05, g: .05 + i * .012, f: 1500 + i * 420, q: 1.2, a: .004 }); this.noise({ t: .3, d: .22, g: .12, f: 1600, to: 4800, q: .7, a: .02 }); }
   splash() { this.noise({ d: .5, g: .16, f: 700, to: 2400, q: .5, a: .01, rev: .3 }); for (let i = 0; i < 6; i++) this.tone(500 + Math.random() * 900, { t: .12 + i * .06, d: .09, g: .035, to: 1400 + Math.random() * 700, rev: .3 }); }
-  scribble(sec = .8) { for (let t = 0; t < sec; t += .085 + Math.random() * .05) this.noise({ t, d: .075, g: .035, f: 2600 + Math.random() * 1600, q: 1.6, a: .02, rev: 0 }); }
+  scribble(sec = .8) { for (let t = 0; t < sec; t += .085 + Math.random() * .05) this.noise({ t, d: .075, g: .06, f: 2600 + Math.random() * 1600, q: 1.6, a: .02, rev: 0 }); }
   chime() { [[2093, 0], [3140, .02], [5230, .01]].forEach(([f, t], i) => this.tone(f * (1 + (Math.random() - .5) * .004), { t, d: 2.6 - i * .6, g: .02 / (i + 1), rev: .7, pan: .4 })); }
 
   /** Talking noises. who: 'gp' or an age. */
@@ -207,7 +208,7 @@ export class Sound {
     const { c } = this, f = base * (.92 + Math.random() * .22), o = c.createOscillator(), v = c.createGain(), a = c.createBiquadFilter();
     o.type = who === 'gp' ? 'sawtooth' : 'triangle'; o.frequency.setValueAtTime(f, now); o.frequency.linearRampToValueAtTime(f * (.94 + Math.random() * .1), now + .06);
     a.type = 'bandpass'; a.Q.value = 1.6; a.frequency.value = [760, 480, 620, 1050, 900][(Math.random() * 5) | 0] * (who === 'gp' ? .85 : 1.35);
-    v.gain.setValueAtTime(0, now); v.gain.linearRampToValueAtTime(who === 'gp' ? .085 : .12, now + .008); v.gain.exponentialRampToValueAtTime(.0006, now + .075);
+    v.gain.setValueAtTime(0, now); v.gain.linearRampToValueAtTime(who === 'gp' ? .12 : .27, now + .008); v.gain.exponentialRampToValueAtTime(.0006, now + .075);
     o.connect(a).connect(v).connect(this.out); o.start(now); o.stop(now + .09);
   }
 

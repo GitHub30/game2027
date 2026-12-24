@@ -11,7 +11,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const upright = str => str.split(/(\d[\d.]*)/).filter(Boolean).map(s => (/^\d/.test(s) && s.length < 5 ? el('span', 'tcy', s) : s));
 
 /** Seconds a person needs to read something. */
-export const reading = (str, lang) => (lang === 'ja' ? .95 + str.length * .105 : 1.05 + str.length * .052);
+export const reading = (str, lang) => (lang === 'ja' ? .85 + str.length * .092 : .95 + str.length * .047);
 
 export class UI {
   constructor(stage, sound, T) {
@@ -19,8 +19,9 @@ export class UI {
     this.bubble = $('#bubble'); this.narrEl = $('#narr'); this.hintEl = $('#hint'); this.whenEl = $('#when');
     this.pageEl = $('#page'); this.noteEl = $('#note'); this.titleEl = $('#title'); this.endEl = $('#end'); this.calls = $('#calls'); this.live = $('#live');
     $('#logo').textContent = T.title;
-    $('#b-sound').addEventListener('click', () => this.onmute?.());
+    $('#b-sound').addEventListener('click', e => { this.onmute?.(); if (e.detail) e.currentTarget.blur(); });
     $('#b-menu').addEventListener('click', () => this.openMenu());
+    $('#menu').addEventListener('close', () => document.activeElement?.blur?.());
     stage.onresize = () => this.place();
     this.place();
   }
@@ -86,7 +87,8 @@ export class UI {
 
   /** where: low (under a picture) | under (the notebook) | floor (over the tatami) | mid | high */
   async narr(text, where = 'mid', { keep = false, extra = 0, cls = '' } = {}) {
-    const n = this.narrEl, p = el('p', cls, text);
+    const n = this.narrEl, p = el('p', cls);
+    p.append(...text.split('\n').map(s => el('span', '', s)));
     n.className = `${where} on`;
     n.replaceChildren(p);
     this.live.textContent = text;
@@ -156,7 +158,7 @@ export class UI {
       cont.hidden = !resume;
       start.classList.toggle('quiet', !!resume);
       t.classList.add('on');
-      const go = v => { t.classList.remove('on'); done(v); };
+      const go = v => { t.classList.remove('on'); document.activeElement?.blur?.(); done(v); };
       start.onclick = () => go('start'); cont.onclick = () => go('resume'); lang.onclick = () => this.onlang?.();
       this.leave = () => go('gone');
     });
